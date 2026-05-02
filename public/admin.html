@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Results - Online Voting</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #2c3e50, #4ca1af);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            background: white;
+            width: 600px;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th {
+            background-color: #4ca1af;
+            color: white;
+            padding: 12px;
+            font-size: 16px;
+        }
+
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        tr:hover {
+            background-color: #f2f2f2;
+        }
+
+        .footer {
+            margin-top: 20px;
+            font-size: 14px;
+            color: gray;
+        }
+    </style>
+
+    <script>
+        async function loadResults() {
+            const res = await fetch("/results");
+            const results = await res.json();
+            const table = document.getElementById("results");
+
+            table.innerHTML = "<tr><th>Candidate Name</th><th>Total Votes</th></tr>";
+
+            results.forEach(r => {
+                const row = document.createElement("tr");
+                row.innerHTML = `<td>${r.name}</td><td>${r.votes}</td>`;
+                table.appendChild(row);
+            });
+        }
+
+        window.onload = loadResults;
+    </script>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🗳 Election Results Dashboard</h1>
+
+        <table id="results"></table>
+        <h2>Close Running Election</h2>
+    <select id="runningElections">
+        <option value="">Select Election</option>
+    </select>
+    <button onclick="closeElection()">Close Election</button>
+<button onclick="logout()">Logout</button>
+
+<script>
+function logout() {
+  window.location.href = "/login.html";
+}
+</script>
+<a href="/results.html">View Results</a>
+
+        <div class="footer">
+            Online Voting System - Admin Panel
+        </div>
+    </div>
+</body>
+</html>

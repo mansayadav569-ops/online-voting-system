@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Candidate - Admin</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            background: linear-gradient(135deg, #42275a, #734b6d);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            width: 400px;
+            border-radius: 10px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            background: #734b6d;
+            color: white;
+            padding: 10px;
+            border: none;
+            width: 100%;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #42275a;
+        }
+    </style>
+
+    <script>
+        async function loadElections() {
+            const res = await fetch("/all-elections");
+            const elections = await res.json();
+            const select = document.getElementById("election");
+
+            elections.forEach(e => {
+                const option = document.createElement("option");
+                option.value = e.id;
+                option.text = e.title;
+                select.appendChild(option);
+            });
+        }
+
+        window.onload = loadElections;
+    </script>
+
+</head>
+<body>
+
+    <div class="card">
+        <h2>👤 Add Candidate</h2>
+
+        <form action="/add-candidate" method="POST">
+            <input type="text" name="name" placeholder="Enter Candidate Name" required>
+
+            <select name="election_id" id="election" required>
+                <option value="">Select Election</option>
+            </select>
+
+            <button type="submit">Add Candidate</button>
+        </form>
+    </div>
+
+</body>
+</html>

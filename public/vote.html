@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Vote - Online Voting</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #4e73df, #1cc88a);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            width: 400px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        #candidates {
+            margin-bottom: 15px;
+        }
+
+        #candidates label {
+            margin-left: 8px;
+            font-size: 15px;
+        }
+
+        input[type="radio"] {
+            margin-top: 10px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            background-color: #4e73df;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background-color: #2e59d9;
+        }
+    </style>
+
+    <script>
+        let selectedElectionId = null;
+
+        async function loadElections() {
+            const res = await fetch("/elections");
+            const elections = await res.json();
+            const electionSelect = document.getElementById("elections");
+            elections.forEach(e => {
+                const option = document.createElement("option");
+                option.value = e.id;
+                option.text = e.title;
+                electionSelect.appendChild(option);
+            });
+        }
+
+        async function loadCandidates() {
+            const electionId = document.getElementById("elections").value;
+            selectedElectionId = electionId;
+            const res = await fetch(`/candidates/${electionId}`);
+            const candidates = await res.json();
+            const candidatesDiv = document.getElementById("candidates");
+            candidatesDiv.innerHTML = "";
+            candidates.forEach(c => {
+                const radio = document.createElement("input");
+                radio.type = "radio";
+                radio.name = "candidate";
+                radio.value = c.id;
+                radio.id = "c" + c.id;
+
+                const label = document.createElement("label");
+                label.htmlFor = "c" + c.id;
+                label.innerText = c.name;
+
+                candidatesDiv.appendChild(radio);
+                candidatesDiv.appendChild(label);
+                candidatesDiv.appendChild(document.createElement("br"));
+            });
+        }
+
+        async function submitVote(event) {
+    event.preventDefault();
+
+    const candidate = document.querySelector('input[name="candidate"]:checked');
+    if (!candidate) {
+        alert("Select a candidate!");
+        return;
+    }
+
+    const res = await fetch("/vote", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ candidate_id: candidate.value })
+    });
+
+    const text = await res.text();
+    alert(text);
+
+}
+window.onload=loadElections;
+    </script>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Vote</h1>
+
+        <select id="elections" onchange="loadCandidates()">
+            <option value="">Select Election</option>
+        </select>
+
+        <form onsubmit="submitVote(event)">
+            <div id="candidates"></div>
+            <button type="submit">Submit Vote</button>
+            <button onclick="logout()">Logout</button>
+
+<script>
+function logout() {
+  window.location.href = "/login.html";
+}
+</script>
+        </form>
+    </div>
+</body>
+</html>

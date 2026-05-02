@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Results</title>
+</head>
+<body>
+
+<h1>Election Results 📊</h1>
+
+<div id="results"></div>
+
+<script>
+fetch("/results")
+  .then(res => res.json())
+  .then(data => {
+    const div = document.getElementById("results");
+
+    data.forEach(r => {
+      div.innerHTML += `<p>${r.name} - Votes: ${r.count}</p>`;
+    });
+  });
+</script>
+
+</body>
+</html>
